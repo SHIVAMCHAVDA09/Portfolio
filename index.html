@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shivam Chavda — Portfolio</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root, [data-theme="light"] {
+  --white: #ffffff; --bg: #F7F8FA; --bg2: #EEF0F4;
+  --text: #1A1D23; --text2: #4A5060; --text3: #8A92A3;
+  --accent: #1C4ED8; --accent-light: #EEF2FF;
+  --accent2: #0F766E; --accent2-light: #F0FDF9;
+  --border: #DDE1EA; --border2: #C8CDD8;
+  --sidebar-bg: #ffffff; --card-bg: #ffffff; --input-bg: #ffffff;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.07);
+  --shadow: 0 4px 12px rgba(0,0,0,0.08);
+  --overlay: rgba(0,0,0,0.45);
+}
+[data-theme="dark"] {
+  --white: #1E2229; --bg: #141720; --bg2: #1A1F28;
+  --text: #E8ECF4; --text2: #9BA5BB; --text3: #5C6478;
+  --accent: #5B8DEF; --accent-light: #1a2644;
+  --accent2: #2DD4BF; --accent2-light: #0d2926;
+  --border: #2A2F3D; --border2: #363C4E;
+  --sidebar-bg: #1E2229; --card-bg: #1E2229; --input-bg: #141720;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+  --shadow: 0 4px 12px rgba(0,0,0,0.4);
+  --overlay: rgba(0,0,0,0.7);
+}
+
+html, body { height: 100%; overflow: hidden; font-family: 'Source Sans 3', sans-serif; font-size: 15px; color: var(--text); background: var(--bg); transition: background 0.25s, color 0.25s; }
+.app { display: flex; height: 100vh; overflow: hidden; }
+
+/* SIDEBAR */
+.sidebar { width: 220px; background: var(--sidebar-bg); border-right: 1px solid var(--border); display: flex; flex-direction: column; flex-shrink: 0; height: 100vh; overflow: hidden; transition: background 0.25s, border-color 0.25s; }
+.sidebar-brand { padding: 22px 20px 18px; border-bottom: 1px solid var(--border); }
+.brand-initials { width: 40px; height: 40px; background: var(--accent); color: #fff; font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; border-radius: 9px; display: flex; align-items: center; justify-content: center; margin-bottom: 9px; }
+.brand-name { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; color: var(--text); line-height: 1.2; }
+.sidebar-nav { flex: 1; padding: 12px 10px; display: flex; flex-direction: column; gap: 1px; overflow-y: auto; }
+.nav-item { display: flex; align-items: center; gap: 9px; padding: 8px 11px; border-radius: 6px; cursor: pointer; font-size: 0.845rem; font-weight: 400; color: var(--text2); transition: all 0.15s; user-select: none; border: none; background: none; width: 100%; text-align: left; }
+.nav-item:hover { background: var(--bg2); color: var(--text); }
+.nav-item.active { background: var(--accent-light); color: var(--accent); font-weight: 600; }
+.nav-icon { width: 16px; height: 16px; opacity: 0.55; flex-shrink: 0; display: flex; align-items: center; justify-content: center; }
+.nav-item.active .nav-icon { opacity: 1; }
+.nav-divider { height: 1px; background: var(--border); margin: 6px 10px; }
+.sidebar-bottom { padding: 12px 10px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
+.sidebar-bottom-row { display: flex; gap: 6px; }
+.btn-icon-pill { flex: 1; display: flex; align-items: center; justify-content: center; gap: 5px; padding: 7px 8px; border-radius: 6px; border: 1px solid var(--border); background: var(--bg2); color: var(--text2); font-size: 0.76rem; font-weight: 500; cursor: pointer; transition: all 0.15s; font-family: 'Source Sans 3', sans-serif; }
+.btn-icon-pill:hover { border-color: var(--accent); color: var(--accent); }
+.sidebar-mini-contact { font-size: 0.69rem; color: var(--text3); line-height: 1.55; padding: 0 2px; }
+.sidebar-mini-contact a { color: var(--accent); text-decoration: none; }
+
+/* MAIN */
+.main { flex: 1; height: 100vh; overflow: hidden; position: relative; display: flex; flex-direction: column; }
+.admin-bar { display: none; align-items: center; gap: 10px; padding: 8px 16px; background: var(--accent-light); border-bottom: 1px solid var(--border); font-size: 0.77rem; color: var(--accent); font-weight: 600; flex-shrink: 0; }
+.admin-bar.visible { display: flex; }
+.admin-bar-spacer { flex: 1; }
+.btn-logout { padding: 3px 11px; border-radius: 4px; border: 1px solid var(--accent); background: transparent; color: var(--accent); font-size: 0.71rem; font-weight: 600; cursor: pointer; transition: all 0.15s; }
+.btn-logout:hover { background: var(--accent); color: #fff; }
+
+.pages-wrap { flex: 1; overflow: hidden; position: relative; }
+.page { display: none; height: 100%; overflow-y: auto; padding: 28px 38px 38px; animation: pageIn 0.18s ease; }
+.page.active { display: block; }
+@keyframes pageIn { from{opacity:0;transform:translateY(5px)} to{opacity:1;transform:translateY(0)} }
+
+/* PAGE HEADER */
+.page-header { margin-bottom: 22px; padding-bottom: 15px; border-bottom: 1px solid var(--border); }
+.page-header h1 { font-family: 'Playfair Display', serif; font-size: 1.45rem; font-weight: 700; color: var(--text); }
+.page-header p { font-size: 0.83rem; color: var(--text3); margin-top: 2px; }
+
+/* HOME */
+.home-hero { display: grid; grid-template-columns: 1fr auto; gap: 24px; align-items: start; margin-bottom: 20px; }
+.hero-left h1 { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; color: var(--text); line-height: 1.15; margin-bottom: 11px; }
+.hero-left .bio { font-size: 0.875rem; color: var(--text2); line-height: 1.72; max-width: 510px; }
+.status-badge { display: inline-flex; align-items: center; gap: 6px; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; padding: 4px 11px; border-radius: 100px; font-size: 0.7rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-top: 12px; }
+[data-theme="dark"] .status-badge { background: #052e1c; border-color: #065F46; color: #34d399; }
+.status-dot { width: 6px; height: 6px; background: #10B981; border-radius: 50%; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+.home-avatar { width: 76px; height: 76px; background: var(--accent-light); border: 2px solid var(--border2); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); flex-shrink: 0; }
+.info-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 11px; margin-bottom: 20px; }
+.info-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 12px 15px; }
+.info-card-label { font-size: 0.66rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); margin-bottom: 3px; }
+.info-card-value { font-size: 0.84rem; color: var(--text); font-weight: 500; }
+.info-card-value a { color: var(--accent); text-decoration: none; }
+.info-card-value a:hover { text-decoration: underline; }
+.home-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 11px; }
+.stat-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 13px 15px; text-align: center; }
+.stat-n { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; color: var(--accent); line-height: 1; }
+.stat-l { font-size: 0.67rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.05em; margin-top: 3px; }
+
+/* ABOUT */
+.about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.section-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 17px 19px; margin-bottom: 13px; }
+.section-card h2 { font-family: 'Playfair Display', serif; font-size: 0.93rem; font-weight: 700; color: var(--text); margin-bottom: 11px; padding-bottom: 9px; border-bottom: 1px solid var(--border); }
+.edu-item { display: flex; gap: 11px; padding: 8px 0; border-bottom: 1px solid var(--bg2); }
+.edu-item:last-child { border-bottom: none; }
+.edu-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-top: 6px; flex-shrink: 0; }
+.edu-school { font-size: 0.845rem; font-weight: 600; color: var(--text); }
+.edu-detail { font-size: 0.775rem; color: var(--text3); margin-top: 1px; }
+.soft-skill-item { display: flex; align-items: center; gap: 9px; padding: 7px 0; border-bottom: 1px solid var(--bg2); font-size: 0.84rem; color: var(--text2); }
+.soft-skill-item:last-child { border-bottom: none; }
+.soft-icon { width: 26px; height: 26px; background: var(--accent-light); border-radius: 5px; display: flex; align-items: center; justify-content: center; font-size: 0.75rem; flex-shrink: 0; }
+
+/* SKILLS */
+.skills-hint { font-size: 0.82rem; margin-bottom: 16px; padding: 9px 13px; background: var(--accent-light); border: 1px solid var(--border2); border-radius: 6px; color: var(--accent); }
+.skills-container { display: grid; grid-template-columns: 240px 1fr; gap: 16px; min-height: calc(100% - 120px); align-items: start; }
+.skills-panel { overflow-y: visible; display: flex; flex-direction: column; gap: 9px; padding-right: 3px; }
+.skill-category { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.skill-category-header { padding: 8px 13px; background: var(--bg2); border-bottom: 1px solid var(--border); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--text3); }
+.skill-pills-wrap { padding: 10px 11px; display: flex; flex-wrap: wrap; gap: 7px; min-height: 36px; }
+.skill-pill { padding: 5px 13px; border-radius: 100px; font-size: 0.795rem; font-weight: 500; background: var(--bg); border: 1px solid var(--border); color: var(--text2); cursor: pointer; transition: all 0.15s; user-select: none; white-space: nowrap; }
+.skill-pill:hover { background: var(--accent-light); border-color: var(--accent); color: var(--accent); }
+.skill-pill.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+.projects-panel { overflow-y: auto; padding-right: 2px; }
+.projects-panel-header { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text3); padding: 0 0 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+.proj-count-badge { background: var(--accent); color: #fff; font-size: 0.65rem; padding: 2px 8px; border-radius: 100px; }
+.project-result { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 13px 15px; margin-bottom: 9px; transition: border-color 0.15s; animation: fadeSlide 0.18s ease; }
+@keyframes fadeSlide { from{opacity:0;transform:translateY(4px)} to{opacity:1;transform:translateY(0)} }
+.project-result:hover { border-color: var(--border2); box-shadow: var(--shadow-sm); }
+.pr-title { font-size: 0.875rem; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.pr-desc { font-size: 0.795rem; color: var(--text2); line-height: 1.6; margin-bottom: 8px; }
+.pr-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.pr-tag { font-size: 0.69rem; padding: 2px 8px; border-radius: 4px; background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.pr-tag.hl { background: #FEF9C3; color: #713F12; }
+[data-theme="dark"] .pr-tag.hl { background: #2d2500; color: #fbbf24; }
+.no-results { text-align: center; padding: 34px 16px; color: var(--text3); font-size: 0.84rem; }
+
+/* EXPERIENCE */
+.exp-timeline { position: relative; padding-left: 26px; }
+.exp-timeline::before { content: ''; position: absolute; left: 6px; top: 8px; bottom: 0; width: 1px; background: var(--border2); }
+.exp-item { position: relative; margin-bottom: 22px; }
+.exp-dot { position: absolute; left: -26px; top: 6px; width: 13px; height: 13px; border-radius: 50%; background: var(--accent); border: 2.5px solid var(--bg); box-shadow: 0 0 0 1.5px var(--accent); }
+.exp-card-inner { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 17px 19px; }
+.exp-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin-bottom: 11px; flex-wrap: wrap; }
+.exp-company { font-family: 'Playfair Display', serif; font-size: 0.96rem; font-weight: 700; color: var(--text); }
+.exp-role { font-size: 0.8rem; color: var(--accent); font-weight: 500; margin-top: 2px; }
+.exp-badge { background: var(--accent-light); color: var(--accent); border: 1px solid var(--border2); font-size: 0.68rem; font-weight: 600; padding: 3px 9px; border-radius: 100px; white-space: nowrap; }
+.exp-points { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+.exp-points li { font-size: 0.83rem; color: var(--text2); line-height: 1.6; display: flex; gap: 9px; }
+.exp-points li::before { content: '–'; color: var(--text3); flex-shrink: 0; }
+
+/* PROJECTS */
+.projects-full-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(265px, 1fr)); gap: 13px; }
+.proj-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 17px; display: flex; flex-direction: column; transition: box-shadow 0.15s, border-color 0.15s; }
+.proj-card:hover { box-shadow: var(--shadow); border-color: var(--border2); }
+.proj-card.key-proj { border-left: 3px solid var(--accent); }
+.key-label { font-size: 0.65rem; font-weight: 700; letter-spacing: 0.07em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+.proj-card-title { font-family: 'Playfair Display', serif; font-size: 0.91rem; font-weight: 700; color: var(--text); margin-bottom: 6px; line-height: 1.3; }
+.proj-card-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.65; flex: 1; margin-bottom: 11px; }
+.proj-stack { display: flex; flex-wrap: wrap; gap: 4px; }
+.stack-pill { font-size: 0.69rem; padding: 2px 8px; background: var(--bg2); border: 1px solid var(--border); border-radius: 4px; color: var(--text2); }
+
+/* SERVICES */
+.services-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 13px; }
+.service-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 19px; cursor: pointer; transition: box-shadow 0.15s, border-color 0.15s, transform 0.15s; position: relative; }
+.service-card:hover { box-shadow: var(--shadow); border-color: var(--accent); transform: translateY(-2px); }
+.service-card:hover .service-num { color: var(--accent); }
+.service-num { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: var(--border2); margin-bottom: 8px; transition: color 0.15s; }
+.service-title { font-size: 0.865rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.service-desc { font-size: 0.79rem; color: var(--text2); line-height: 1.65; }
+.service-tag { display: inline-block; margin-top: 10px; font-size: 0.67rem; font-weight: 600; padding: 3px 8px; border-radius: 4px; background: var(--accent2-light); color: var(--accent2); }
+.service-arrow { position: absolute; top: 14px; right: 14px; font-size: 0.72rem; color: var(--accent); opacity: 0; transition: opacity 0.15s; }
+.service-card:hover .service-arrow { opacity: 1; }
+
+/* CONTACT */
+.contact-layout { display: grid; grid-template-columns: 1fr 1.4fr; gap: 18px; align-items: start; }
+.contact-info-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 20px; }
+.contact-info-card h2 { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+.contact-info-card > p { font-size: 0.81rem; color: var(--text3); margin-bottom: 16px; line-height: 1.6; }
+.contact-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--bg2); }
+.contact-row:last-of-type { border-bottom: none; }
+.contact-icon { width: 29px; height: 29px; background: var(--accent-light); border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 0.82rem; flex-shrink: 0; }
+.contact-lbl { font-size: 0.67rem; color: var(--text3); text-transform: uppercase; letter-spacing: 0.04em; }
+.contact-val { font-size: 0.835rem; color: var(--text); font-weight: 500; }
+.contact-val a { color: var(--accent); text-decoration: none; }
+.contact-val a:hover { text-decoration: underline; }
+.contact-form-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; padding: 20px; }
+.contact-form-card h2 { font-family: 'Playfair Display', serif; font-size: 0.95rem; font-weight: 700; margin-bottom: 15px; color: var(--text); padding-bottom: 10px; border-bottom: 1px solid var(--border); }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
+.form-field { display: flex; flex-direction: column; gap: 4px; }
+.form-field label { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text3); }
+.form-field input, .form-field textarea, .form-field select { padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; font-family: 'Source Sans 3', sans-serif; font-size: 0.84rem; color: var(--text); background: var(--input-bg); outline: none; transition: border-color 0.15s; }
+.form-field input:focus, .form-field textarea:focus, .form-field select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(92,141,239,0.1); }
+.form-field textarea { resize: none; height: 82px; }
+.form-field.full { grid-column: 1/-1; }
+.form-actions { display: flex; gap: 9px; margin-top: 11px; }
+.btn-send { background: var(--accent); color: #fff; border: none; padding: 8px 20px; border-radius: 5px; font-family: 'Source Sans 3', sans-serif; font-size: 0.84rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+.btn-send:hover { opacity: 0.88; }
+.btn-clear { background: none; border: 1px solid var(--border); color: var(--text3); padding: 8px 13px; border-radius: 5px; font-family: 'Source Sans 3', sans-serif; font-size: 0.84rem; cursor: pointer; transition: all 0.15s; }
+.btn-clear:hover { border-color: var(--border2); color: var(--text); }
+.form-success-msg { display: none; background: #ECFDF5; border: 1px solid #A7F3D0; color: #065F46; font-size: 0.79rem; padding: 8px 12px; border-radius: 5px; margin-top: 8px; }
+[data-theme="dark"] .form-success-msg { background: #052e1c; border-color: #065F46; color: #34d399; }
+
+/* RESUME */
+.resume-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; margin-bottom: 13px; overflow: hidden; }
+.resume-section-header { display: flex; align-items: center; gap: 8px; padding: 10px 17px; background: var(--bg2); border-bottom: 1px solid var(--border); font-size: 0.68rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text3); }
+.resume-section-header span { width: 20px; height: 20px; background: var(--accent); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 0.62rem; color: #fff; font-style: normal; }
+.resume-body { padding: 12px 17px; }
+.resume-row { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--bg2); }
+.resume-row:last-child { border-bottom: none; }
+.resume-entry-name { font-size: 0.84rem; font-weight: 600; color: var(--text); }
+.resume-entry-sub { font-size: 0.77rem; color: var(--text3); margin-top: 1px; }
+.resume-entry-date { font-size: 0.74rem; color: var(--text3); white-space: nowrap; flex-shrink: 0; }
+.skills-resume-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 6px; }
+.skill-resume-item { display: flex; align-items: center; gap: 6px; font-size: 0.785rem; color: var(--text2); padding: 4px 0; }
+.skill-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+/* ADMIN MODAL */
+.modal-overlay { display: none; position: fixed; inset: 0; background: var(--overlay); z-index: 200; align-items: center; justify-content: center; }
+.modal-overlay.open { display: flex; }
+.modal-box { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; padding: 28px 30px; width: 330px; box-shadow: var(--shadow); animation: modalIn 0.18s ease; }
+@keyframes modalIn { from{opacity:0;transform:scale(0.96)} to{opacity:1;transform:scale(1)} }
+.modal-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+.modal-sub { font-size: 0.79rem; color: var(--text3); margin-bottom: 18px; }
+.modal-field { display: flex; flex-direction: column; gap: 4px; margin-bottom: 11px; }
+.modal-field label { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text3); }
+.modal-field input { padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; font-family: 'Source Sans 3', sans-serif; font-size: 0.875rem; color: var(--text); background: var(--input-bg); outline: none; }
+.modal-field input:focus { border-color: var(--accent); }
+.modal-error { font-size: 0.77rem; color: #ef4444; margin-bottom: 9px; display: none; }
+.modal-btns { display: flex; gap: 8px; margin-top: 14px; }
+.modal-btns .btn-send, .modal-btns .btn-clear { flex: 1; text-align: center; cursor: pointer; }
+
+/* ADMIN PANEL */
+.admin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.admin-section { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; }
+.admin-section-header { display: flex; align-items: center; justify-content: space-between; padding: 11px 15px; background: var(--bg2); border-bottom: 1px solid var(--border); }
+.admin-section-title { font-size: 0.76rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text3); }
+.btn-add-item { padding: 4px 11px; background: var(--accent); color: #fff; border: none; border-radius: 4px; font-size: 0.71rem; font-weight: 600; cursor: pointer; transition: background 0.15s; }
+.btn-add-item:hover { opacity: 0.85; }
+.admin-list { padding: 7px; max-height: 220px; overflow-y: auto; }
+.admin-item { display: flex; align-items: center; gap: 8px; padding: 6px 7px; border-radius: 5px; font-size: 0.81rem; color: var(--text2); border-bottom: 1px solid var(--bg2); transition: background 0.12s; }
+.admin-item:last-child { border-bottom: none; }
+.admin-item:hover { background: var(--bg2); }
+.admin-item-text { flex: 1; min-width: 0; }
+.admin-item-name { font-weight: 600; color: var(--text); font-size: 0.81rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.admin-item-sub { font-size: 0.7rem; color: var(--text3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.btn-del { width: 21px; height: 21px; border-radius: 4px; background: none; border: 1px solid transparent; color: var(--text3); cursor: pointer; font-size: 0.72rem; display: flex; align-items: center; justify-content: center; transition: all 0.12s; flex-shrink: 0; }
+.btn-del:hover { background: #FEE2E2; border-color: #FECACA; color: #EF4444; }
+[data-theme="dark"] .btn-del:hover { background: #3f1212; border-color: #7f1d1d; color: #f87171; }
+.admin-add-form { display: none; padding: 9px 11px; border-top: 1px solid var(--border); background: var(--bg2); gap: 7px; flex-wrap: wrap; }
+.admin-add-form.open { display: flex; }
+.admin-add-form input, .admin-add-form select, .admin-add-form textarea { flex: 1; min-width: 100px; padding: 6px 9px; border: 1px solid var(--border); border-radius: 4px; font-family: 'Source Sans 3', sans-serif; font-size: 0.79rem; color: var(--text); background: var(--input-bg); outline: none; }
+.admin-add-form input:focus, .admin-add-form select:focus, .admin-add-form textarea:focus { border-color: var(--accent); }
+.admin-add-form textarea { width: 100%; min-height: 54px; resize: none; }
+.admin-form-row { display: flex; gap: 7px; width: 100%; align-items: center; }
+.btn-save { padding: 5px 13px; background: var(--accent); color: #fff; border: none; border-radius: 4px; font-size: 0.77rem; font-weight: 600; cursor: pointer; white-space: nowrap; font-family: 'Source Sans 3', sans-serif; }
+.btn-cancel-sm { padding: 5px 9px; background: none; border: 1px solid var(--border); color: var(--text3); border-radius: 4px; font-size: 0.77rem; cursor: pointer; font-family: 'Source Sans 3', sans-serif; }
+.admin-contact-form { padding: 11px 13px; display: flex; flex-direction: column; gap: 8px; }
+.admin-contact-row { display: flex; align-items: center; gap: 9px; }
+.admin-contact-row label { font-size: 0.67rem; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; color: var(--text3); min-width: 68px; }
+.admin-contact-row input { flex: 1; padding: 6px 9px; border: 1px solid var(--border); border-radius: 4px; font-family: 'Source Sans 3', sans-serif; font-size: 0.81rem; color: var(--text); background: var(--input-bg); outline: none; }
+.admin-contact-row input:focus { border-color: var(--accent); }
+.btn-save-contact { margin: 0 13px 11px; padding: 7px 17px; background: var(--accent); color: #fff; border: none; border-radius: 5px; font-size: 0.81rem; font-weight: 600; cursor: pointer; font-family: 'Source Sans 3', sans-serif; }
+
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
+</style>
+</head>
+<body>
+
+<div class="modal-overlay" id="adminModal">
+  <div class="modal-box">
+    <div class="modal-title">Admin Login</div>
+    <div class="modal-sub">Enter credentials to manage portfolio content</div>
+    <div class="modal-field"><label>Username</label><input type="text" id="admin-user" placeholder="admin" autocomplete="off"></div>
+    <div class="modal-field"><label>Password</label><input type="password" id="admin-pass" placeholder="password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+    <div class="modal-error" id="login-error">Incorrect credentials. Try again.</div>
+    <div class="modal-btns">
+      <button class="btn-send" onclick="doLogin()">Login</button>
+      <button class="btn-clear" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-initials">SC</div>
+      <div class="brand-name">Shivam Chavda</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="nav-item active" onclick="showPage('home',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z"/></svg>Overview
+      </button>
+      <button class="nav-item" onclick="showPage('about',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="7" r="3"/><path d="M3 17c0-3.314 3.134-6 7-6s7 2.686 7 6"/></svg>About
+      </button>
+      <button class="nav-item" onclick="showPage('skills',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="4" height="6" rx="1"/><rect x="8" y="7" width="4" height="10" rx="1"/><rect x="13" y="3" width="4" height="14" rx="1"/></svg>Skills
+      </button>
+      <button class="nav-item" onclick="showPage('experience',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="6" width="16" height="12" rx="1.5"/><path d="M7 6V4.5A1.5 1.5 0 018.5 3h3A1.5 1.5 0 0113 4.5V6"/></svg>Experience
+      </button>
+      <button class="nav-item" onclick="showPage('projects',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h5l2 2h7v10H3z"/></svg>Projects
+      </button>
+      <button class="nav-item" onclick="showPage('services',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.05 5.05l1.41 1.41M13.54 13.54l1.41 1.41M5.05 14.95l1.41-1.41M13.54 6.46l1.41-1.41"/></svg>Services
+      </button>
+      <button class="nav-item" onclick="showPage('contact',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 5h14a1 1 0 011 1v8a1 1 0 01-1 1H3a1 1 0 01-1-1V6a1 1 0 011-1z"/><path d="M3 6l7 5 7-5"/></svg>Contact
+      </button>
+      <button class="nav-item" onclick="showPage('resume',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 3h10a1 1 0 011 1v12a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z"/><path d="M7 8h6M7 11h6M7 14h4"/></svg>Resume
+      </button>
+      <div class="nav-divider"></div>
+      <button class="nav-item" id="adminNavBtn" onclick="showPage('admin',this)" style="display:none">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10 2a4 4 0 014 4v1h1a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2h1V6a4 4 0 014-4z"/></svg>Admin Panel
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="sidebar-bottom-row">
+        <button class="btn-icon-pill" onclick="toggleDark()" id="darkBtn">
+          <svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>Dark
+        </button>
+        <button class="btn-icon-pill" onclick="openAdminModal()">
+          <svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2a4 4 0 014 4v1h1a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2h1V6a4 4 0 014-4z"/></svg>Admin
+        </button>
+      </div>
+      <div class="sidebar-mini-contact">Mumbai, India<br><a href="mailto:shivamchavda09@gmail.com" id="sidebarEmail">shivamchavda09@gmail.com</a></div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="admin-bar" id="adminBar">
+      <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 2a4 4 0 014 4v1h1a2 2 0 012 2v7a2 2 0 01-2 2H5a2 2 0 01-2-2V9a2 2 0 012-2h1V6a4 4 0 014-4z"/></svg>
+      Admin Mode — manage projects, skills, experience &amp; contact
+      <span class="admin-bar-spacer"></span>
+      <button class="btn-logout" onclick="doLogout()">Logout</button>
+    </div>
+    <div class="pages-wrap">
+
+      <!-- HOME -->
+      <div class="page active" id="page-home">
+        <div class="home-hero">
+          <div class="hero-left">
+            <h1>Shivam Chavda</h1>
+            <p class="bio">Final-year CSE student at Shah &amp; Anchor Engg. College with a strong foundation in data analysis, Python, and SQL. I build ML pipelines, interactive dashboards, and analytics tools that turn raw data into decisions.</p>
+            <div class="status-badge"><span class="status-dot"></span> Open to Internship Opportunities</div>
+          </div>
+          <div class="home-avatar">SC</div>
+        </div>
+        <div class="info-grid">
+          <div class="info-card"><div class="info-card-label">Email</div><div class="info-card-value"><a href="#" id="home-email">shivamchavda09@gmail.com</a></div></div>
+          <div class="info-card"><div class="info-card-label">Phone</div><div class="info-card-value" id="home-phone">+91 8591765395</div></div>
+          <div class="info-card"><div class="info-card-label">LinkedIn</div><div class="info-card-value"><a href="https://www.linkedin.com/in/shivam-chavda" target="_blank">View Profile &#8594;</a></div></div>
+          <div class="info-card"><div class="info-card-label">Degree</div><div class="info-card-value">B.Tech CSE &#8212; Final Year</div></div>
+          <div class="info-card"><div class="info-card-label">College</div><div class="info-card-value">Shah &amp; Anchor Engg. College</div></div>
+          <div class="info-card"><div class="info-card-label">Location</div><div class="info-card-value">Mumbai, Maharashtra</div></div>
+        </div>
+        <div class="home-stats">
+          <div class="stat-box"><div class="stat-n" id="stat-projects">0</div><div class="stat-l">Projects</div></div>
+          <div class="stat-box"><div class="stat-n">65%</div><div class="stat-l">Analysis Automated</div></div>
+          <div class="stat-box"><div class="stat-n" id="stat-skills">0</div><div class="stat-l">Skills</div></div>
+          <div class="stat-box"><div class="stat-n" id="stat-exp">0</div><div class="stat-l">Internships</div></div>
+        </div>
+      </div>
+
+      <!-- ABOUT -->
+      <div class="page" id="page-about">
+        <div class="page-header"><h1>About Me</h1><p>Background, education, and personal strengths</p></div>
+        <div class="about-grid">
+          <div>
+            <div class="section-card">
+              <h2>Education</h2>
+              <div class="edu-item"><div class="edu-dot"></div><div><div class="edu-school">B.Tech &#8212; Computer Engineering</div><div class="edu-detail">Shah &amp; Anchor Engg. College &middot; Final Year</div></div></div>
+              <div class="edu-item"><div class="edu-dot" style="background:var(--text3)"></div><div><div class="edu-school">HSC</div><div class="edu-detail">S.K. Somaiya College</div></div></div>
+              <div class="edu-item"><div class="edu-dot" style="background:var(--text3)"></div><div><div class="edu-school">SSC</div><div class="edu-detail">St. George High School</div></div></div>
+            </div>
+            <div class="section-card">
+              <h2>Soft Skills</h2>
+              <div class="soft-skill-item"><span class="soft-icon">&#128161;</span> Data-Driven Thinking</div>
+              <div class="soft-skill-item"><span class="soft-icon">&#129309;</span> Collaboration &amp; Teamwork</div>
+              <div class="soft-skill-item"><span class="soft-icon">&#128483;&#65039;</span> Clear Communication</div>
+              <div class="soft-skill-item"><span class="soft-icon">&#129513;</span> Problem Solving</div>
+              <div class="soft-skill-item"><span class="soft-icon">&#128200;</span> Analytical Mindset</div>
+            </div>
+          </div>
+          <div>
+            <div class="section-card">
+              <h2>My Story</h2>
+              <p style="font-size:.84rem;color:var(--text2);line-height:1.75;margin-bottom:10px">I started in web development at <strong style="color:var(--text)">Prodigy Infotech</strong>, building data-heavy dashboards that sparked a deep interest in analytics and machine learning.</p>
+              <p style="font-size:.84rem;color:var(--text2);line-height:1.75;margin-bottom:10px">I have since built systems ranging from <strong style="color:var(--text)">LSTM-based portfolio forecasting</strong> to NLP pipelines that reduced manual analysis effort by 65%.</p>
+              <p style="font-size:.84rem;color:var(--text2);line-height:1.75">I am actively seeking a <strong style="color:var(--accent)">Data Analytics internship</strong> to apply Python, SQL, and BI tools to real business problems.</p>
+            </div>
+            <div class="section-card" style="margin-bottom:0">
+              <h2>Interests &amp; Focus Areas</h2>
+              <div style="display:flex;flex-wrap:wrap;gap:7px;margin-top:3px">
+                <span class="skill-pill" style="cursor:default">Financial Data Analytics</span>
+                <span class="skill-pill" style="cursor:default">Business Intelligence</span>
+                <span class="skill-pill" style="cursor:default">Predictive Modelling</span>
+                <span class="skill-pill" style="cursor:default">NLP &amp; Text Mining</span>
+                <span class="skill-pill" style="cursor:default">Dashboard Design</span>
+                <span class="skill-pill" style="cursor:default">Time-Series Forecasting</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="page" id="page-skills">
+        <div class="page-header"><h1>Skills</h1><p>Click any skill tag to see projects that use it</p></div>
+        <div class="skills-hint">&#10022; &nbsp;Select a skill on the left to filter related projects. Click it again to deselect.</div>
+        <div class="skills-container">
+          <div class="skills-panel" id="skillsPanel"></div>
+          <div class="projects-panel">
+            <div class="projects-panel-header">
+              <span id="panelLabel">Select a skill to view projects</span>
+              <span class="proj-count-badge" id="projCount" style="display:none">0</span>
+            </div>
+            <div id="projectsList">
+              <div class="no-results">Click any skill tag to see related projects</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- EXPERIENCE -->
+      <div class="page" id="page-experience">
+        <div class="page-header"><h1>Experience</h1><p>Professional work history and internships</p></div>
+        <div class="exp-timeline" id="expTimeline"></div>
+        <div style="margin-top:10px;padding:12px 15px;background:var(--accent-light);border:1px solid var(--border2);border-radius:6px">
+          <p style="font-size:.79rem;color:var(--accent);font-weight:500">&#10022; &nbsp;Actively seeking a Data Analytics internship to apply Python, SQL, Power BI, and ML to real-world problems.</p>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="page" id="page-projects">
+        <div class="page-header"><h1>Projects</h1><p>All projects built across data analytics, ML, and web development</p></div>
+        <div class="projects-full-grid" id="projectsGrid"></div>
+      </div>
+
+      <!-- SERVICES -->
+      <div class="page" id="page-services">
+        <div class="page-header"><h1>Services</h1><p>Click a service card to enquire about it directly</p></div>
+        <div class="services-grid" id="servicesGrid"></div>
+      </div>
+
+      <!-- CONTACT -->
+      <div class="page" id="page-contact">
+        <div class="page-header"><h1>Contact</h1><p>Get in touch for internship opportunities or collaborations</p></div>
+        <div class="contact-layout">
+          <div>
+            <div class="contact-info-card">
+              <h2>Let&#39;s connect</h2>
+              <p>Looking for a motivated data analytics intern? I would love to chat.</p>
+              <div class="contact-row"><div class="contact-icon">&#9993;&#65039;</div><div><div class="contact-lbl">Email</div><div class="contact-val"><a href="#" id="contact-email-link">shivamchavda09@gmail.com</a></div></div></div>
+              <div class="contact-row"><div class="contact-icon">&#128222;</div><div><div class="contact-lbl">Phone</div><div class="contact-val" id="contact-phone-disp">+91 8591765395</div></div></div>
+              <div class="contact-row"><div class="contact-icon">&#128279;</div><div><div class="contact-lbl">LinkedIn</div><div class="contact-val"><a href="https://www.linkedin.com/in/shivam-chavda" target="_blank" id="contact-li">linkedin.com/in/shivam-chavda</a></div></div></div>
+              <div class="contact-row"><div class="contact-icon">&#128205;</div><div><div class="contact-lbl">Location</div><div class="contact-val">Mumbai, Maharashtra, India</div></div></div>
+            </div>
+          </div>
+          <div class="contact-form-card">
+            <h2>Send a Message</h2>
+            <div class="form-grid">
+              <div class="form-field"><label>First Name</label><input type="text" id="cf-fname" placeholder="John"></div>
+              <div class="form-field"><label>Last Name</label><input type="text" id="cf-lname" placeholder="Smith"></div>
+              <div class="form-field"><label>Email</label><input type="email" id="cf-email" placeholder="john@company.com"></div>
+              <div class="form-field"><label>Subject</label>
+                <select id="cf-subject">
+                  <option value="">Select topic</option>
+                  <option>Internship Opportunity</option>
+                  <option>Project Collaboration</option>
+                  <option>Freelance Work</option>
+                  <option>Other</option>
+                </select>
+              </div>
+              <div class="form-field full"><label>Message</label><textarea id="cf-message" placeholder="Tell me about the opportunity..."></textarea></div>
+            </div>
+            <div class="form-actions">
+              <button class="btn-send" onclick="sendMessage()">Send Message</button>
+              <button class="btn-clear" onclick="clearForm()">Clear</button>
+            </div>
+            <div class="form-success-msg" id="formSuccess">&#10003; &nbsp;Message sent! I will respond within 24 hours.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESUME -->
+      <div class="page" id="page-resume">
+        <div class="page-header"><h1>Resume</h1><p>Academic background, work history, and full skill set</p></div>
+        <div class="resume-section">
+          <div class="resume-section-header"><span>&#127891;</span> Education</div>
+          <div class="resume-body">
+            <div class="resume-row"><div><div class="resume-entry-name">B.Tech &#8212; Computer Engineering</div><div class="resume-entry-sub">Shah &amp; Anchor Engineering College</div></div><div class="resume-entry-date">Final Year</div></div>
+            <div class="resume-row"><div><div class="resume-entry-name">HSC</div><div class="resume-entry-sub">S.K. Somaiya College</div></div></div>
+            <div class="resume-row"><div><div class="resume-entry-name">SSC</div><div class="resume-entry-sub">St. George High School</div></div></div>
+          </div>
+        </div>
+        <div class="resume-section"><div class="resume-section-header"><span>&#128188;</span> Work Experience</div><div class="resume-body" id="resumeExpBody"></div></div>
+        <div class="resume-section"><div class="resume-section-header"><span>&#128193;</span> Key Projects</div><div class="resume-body" id="resumeProjBody"></div></div>
+        <div class="resume-section"><div class="resume-section-header"><span>&#9881;&#65039;</span> Technical Skills</div><div class="resume-body"><div class="skills-resume-grid" id="resumeSkillsGrid"></div></div></div>
+      </div>
+
+      <!-- ADMIN -->
+      <div class="page" id="page-admin">
+        <div class="page-header"><h1>Admin Panel</h1><p>Manage portfolio content &#8212; changes reflect live across all pages</p></div>
+        <div class="admin-grid">
+          <div class="admin-section">
+            <div class="admin-section-header"><span class="admin-section-title">Projects</span><button class="btn-add-item" onclick="toggleAdminForm('addProjectForm')">+ Add</button></div>
+            <div class="admin-list" id="adminProjectList"></div>
+            <div class="admin-add-form" id="addProjectForm">
+              <input id="np-title" placeholder="Project title" style="width:100%">
+              <input id="np-stack" placeholder="Stack: Python, SQL, ...">
+              <input id="np-keys" placeholder="Skill keys: Python, SQL, ...">
+              <textarea id="np-desc" placeholder="Short description"></textarea>
+              <div class="admin-form-row">
+                <label style="font-size:.72rem;color:var(--text3);display:flex;align-items:center;gap:5px"><input type="checkbox" id="np-key"> Key Project</label>
+                <button class="btn-save" onclick="addProject()">Save</button>
+                <button class="btn-cancel-sm" onclick="toggleAdminForm('addProjectForm')">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-header"><span class="admin-section-title">Skills</span><button class="btn-add-item" onclick="toggleAdminForm('addSkillForm')">+ Add</button></div>
+            <div class="admin-list" id="adminSkillList"></div>
+            <div class="admin-add-form" id="addSkillForm">
+              <select id="ns-cat">
+                <option value="Programming">Programming</option>
+                <option value="Data Analysis">Data Analysis</option>
+                <option value="Visualization &amp; BI">Visualization &amp; BI</option>
+                <option value="Machine Learning">Machine Learning</option>
+                <option value="Web &amp; Full Stack">Web &amp; Full Stack</option>
+                <option value="Tools">Tools</option>
+              </select>
+              <input id="ns-name" placeholder="Skill name">
+              <button class="btn-save" onclick="addSkill()">Save</button>
+              <button class="btn-cancel-sm" onclick="toggleAdminForm('addSkillForm')">Cancel</button>
+            </div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-header"><span class="admin-section-title">Experience</span><button class="btn-add-item" onclick="toggleAdminForm('addExpForm')">+ Add</button></div>
+            <div class="admin-list" id="adminExpList"></div>
+            <div class="admin-add-form" id="addExpForm">
+              <input id="ne-company" placeholder="Company name">
+              <input id="ne-role" placeholder="Role / Title">
+              <input id="ne-date" placeholder="Date (e.g. 2024)">
+              <textarea id="ne-desc" placeholder="Description (one sentence)"></textarea>
+              <div class="admin-form-row">
+                <button class="btn-save" onclick="addExp()">Save</button>
+                <button class="btn-cancel-sm" onclick="toggleAdminForm('addExpForm')">Cancel</button>
+              </div>
+            </div>
+          </div>
+          <div class="admin-section">
+            <div class="admin-section-header"><span class="admin-section-title">Contact Details</span></div>
+            <div class="admin-contact-form">
+              <div class="admin-contact-row"><label>Email</label><input type="email" id="ac-email"></div>
+              <div class="admin-contact-row"><label>Phone</label><input type="text" id="ac-phone"></div>
+              <div class="admin-contact-row"><label>LinkedIn</label><input type="text" id="ac-li"></div>
+            </div>
+            <button class="btn-save-contact" onclick="saveContact()">Save Contact Details</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </main>
+</div>
+
+<script>
+const DATA = {
+  contact: { email:'shivamchavda09@gmail.com', phone:'+91 8591765395', linkedin:'linkedin.com/in/shivam-chavda' },
+  projects: [
+    {id:1,title:'Predictive Asset Allocation System',desc:'Investment portfolio recommendation platform using LSTM-based price forecasting and CVaR optimization. Includes an interactive Streamlit dashboard for real-time visualization.',stack:['Python','LSTM','CVaR','Streamlit','Pandas'],keys:['Python','LSTM','CVaR','Streamlit','Pandas','NumPy','Matplotlib','Scikit-learn','Seaborn','Jupyter'],key:true},
+    {id:2,title:'YouTube Financial Sentiment Analysis',desc:'NLP pipeline for sentiment classification on financial YouTube transcripts. Reduced manual analysis by 65% through automation.',stack:['Python','NLP','Scikit-learn','Pandas','Matplotlib'],keys:['Python','NLP','Scikit-learn','Pandas','Matplotlib','Classification','NumPy','Seaborn','Jupyter'],key:true},
+    {id:3,title:'Carbon Footprint Calculator',desc:'Interactive tool to estimate and track personal carbon emissions with visual breakdowns and actionable suggestions.',stack:['Python','Streamlit'],keys:['Python','Streamlit','Pandas','Matplotlib'],key:false},
+    {id:4,title:'Student Monitoring Dashboard',desc:'BI dashboard for tracking student performance, attendance, and academic trends using SQL-backed data in Power BI.',stack:['Power BI','SQL'],keys:['Power BI','SQL','Excel','Tableau'],key:false},
+    {id:5,title:'Investment Tracker App',desc:'Mobile-first app for tracking investment portfolios with real-time Firebase sync and portfolio breakdown analytics.',stack:['Java','Firebase'],keys:['Java','Firebase'],key:false},
+    {id:6,title:'E-commerce Platform for Agri Tools',desc:'Full-stack e-commerce platform for agricultural tools with catalog, cart, authentication, and order management.',stack:['MongoDB','React','Node.js'],keys:['MERN','React','JavaScript','MongoDB','HTML/CSS'],key:false}
+  ],
+  skills: [
+    {id:1,category:'Programming',name:'Python'},{id:2,category:'Programming',name:'SQL'},{id:3,category:'Programming',name:'C++'},{id:4,category:'Programming',name:'JavaScript'},{id:5,category:'Programming',name:'Java'},
+    {id:6,category:'Data Analysis',name:'Pandas'},{id:7,category:'Data Analysis',name:'NumPy'},{id:8,category:'Data Analysis',name:'Scikit-learn'},{id:9,category:'Data Analysis',name:'Matplotlib'},{id:10,category:'Data Analysis',name:'Seaborn'},
+    {id:11,category:'Visualization & BI',name:'Power BI'},{id:12,category:'Visualization & BI',name:'Tableau'},{id:13,category:'Visualization & BI',name:'Streamlit'},{id:14,category:'Visualization & BI',name:'Excel'},
+    {id:15,category:'Machine Learning',name:'LSTM'},{id:16,category:'Machine Learning',name:'NLP'},{id:17,category:'Machine Learning',name:'Regression'},{id:18,category:'Machine Learning',name:'Classification'},{id:19,category:'Machine Learning',name:'CVaR'},
+    {id:20,category:'Web & Full Stack',name:'MERN'},{id:21,category:'Web & Full Stack',name:'Firebase'},{id:22,category:'Web & Full Stack',name:'HTML/CSS'},{id:23,category:'Web & Full Stack',name:'React'},{id:24,category:'Web & Full Stack',name:'MongoDB'},
+    {id:25,category:'Tools',name:'Jupyter Notebook'},{id:26,category:'Tools',name:'Git'}
+  ],
+  experience: [
+    {id:1,company:'Prodigy Infotech',role:'Web Developer Intern',date:'Internship',points:[
+      'Built responsive web applications including a weather dashboard, portfolio site, and stopwatch using HTML, CSS, and JavaScript.',
+      'Focused on clean UI/UX and usability, strengthening skills in frontend logic and data presentation.',
+      'Designing interactive dashboards sparked a deliberate transition toward Data Analytics.'
+    ]}
+  ],
+  services: [
+    {id:1,num:'01',title:'Data Analysis & Reporting',desc:'Clean, transform, and analyze datasets using Python (Pandas, NumPy) and SQL to deliver structured, actionable insights.',tag:'Python · SQL',subject:'Data Analysis & Reporting'},
+    {id:2,num:'02',title:'BI Dashboard Development',desc:'Build interactive Power BI and Tableau dashboards that make complex metrics understandable to non-technical stakeholders.',tag:'Power BI · Tableau',subject:'BI Dashboard Development'},
+    {id:3,num:'03',title:'Machine Learning Models',desc:'Develop predictive models — time-series forecasting with LSTM, regression, and classification pipelines tailored to your data.',tag:'Scikit-learn · LSTM',subject:'Machine Learning Models'},
+    {id:4,num:'04',title:'NLP & Text Analytics',desc:'Sentiment analysis, text classification, and insight extraction from unstructured text or transcripts using Python NLP libraries.',tag:'NLP · Python',subject:'NLP & Text Analytics'},
+    {id:5,num:'05',title:'Streamlit App Development',desc:'Convert analytical Python scripts into polished, shareable interactive web apps and dashboards with Streamlit.',tag:'Streamlit · Python',subject:'Streamlit App Development'},
+    {id:6,num:'06',title:'Web Development',desc:'Responsive frontend interfaces and full-stack applications using HTML, CSS, JavaScript, and the MERN stack.',tag:'MERN · JavaScript',subject:'Web Development'}
+  ]
+};
+let nextId=200, isAdmin=false;
+const AU='shivam', AP='sc@admin123';
+
+function renderAll(){
+  renderSkillsPanel(); renderProjectsPage(); renderServicesPage();
+  renderExperience(); renderResume(); updateStats(); updateContactDisplays();
+  if(isAdmin) renderAdminLists();
+}
+
+function renderSkillsPanel(){
+  const panel=document.getElementById('skillsPanel');
+  const cats=[...new Set(DATA.skills.map(s=>s.category))];
+  panel.innerHTML=cats.map(cat=>{
+    const items=DATA.skills.filter(s=>s.category===cat);
+    return '<div class="skill-category"><div class="skill-category-header">'+cat+'</div><div class="skill-pills-wrap">'+
+      items.map(s=>'<span class="skill-pill" onclick="filterProjects(\''+s.name+'\',this)">'+s.name+'</span>').join('')+
+      '</div></div>';
+  }).join('');
+}
+
+function renderProjectsPage(){
+  document.getElementById('projectsGrid').innerHTML=DATA.projects.map(p=>
+    '<div class="proj-card'+(p.key?' key-proj':'')+'">'+
+    (p.key?'<div class="key-label">&#11089; Key Project</div>':'')+
+    '<div class="proj-card-title">'+p.title+'</div>'+
+    '<div class="proj-card-desc">'+p.desc+'</div>'+
+    '<div class="proj-stack">'+p.stack.map(t=>'<span class="stack-pill">'+t+'</span>').join('')+'</div></div>'
+  ).join('');
+}
+
+function renderServicesPage(){
+  document.getElementById('servicesGrid').innerHTML=DATA.services.map(s=>
+    '<div class="service-card" onclick="goContact(\''+s.subject+'\')">'+
+    '<div class="service-arrow">&#8594; Enquire</div>'+
+    '<div class="service-num">'+s.num+'</div>'+
+    '<div class="service-title">'+s.title+'</div>'+
+    '<div class="service-desc">'+s.desc+'</div>'+
+    '<span class="service-tag">'+s.tag+'</span></div>'
+  ).join('');
+}
+
+function renderExperience(){
+  document.getElementById('expTimeline').innerHTML=DATA.experience.map(e=>
+    '<div class="exp-item"><div class="exp-dot"></div><div class="exp-card-inner">'+
+    '<div class="exp-top"><div><div class="exp-company">'+e.company+'</div><div class="exp-role">'+e.role+'</div></div>'+
+    '<span class="exp-badge">'+e.date+'</span></div>'+
+    '<ul class="exp-points">'+e.points.map(pt=>'<li>'+pt+'</li>').join('')+'</ul></div></div>'
+  ).join('');
+}
+
+function renderResume(){
+  document.getElementById('resumeExpBody').innerHTML=DATA.experience.map(e=>
+    '<div class="resume-row"><div><div class="resume-entry-name">'+e.role+' &#8212; '+e.company+'</div>'+
+    '<div class="resume-entry-sub">'+e.points[0]+'</div></div>'+
+    '<div class="resume-entry-date">'+e.date+'</div></div>'
+  ).join('');
+  document.getElementById('resumeProjBody').innerHTML=DATA.projects.map(p=>
+    '<div class="resume-row"><div><div class="resume-entry-name">'+p.title+'</div>'+
+    '<div class="resume-entry-sub">'+p.stack.join(' &middot; ')+'</div></div></div>'
+  ).join('');
+  document.getElementById('resumeSkillsGrid').innerHTML=DATA.skills.map(s=>
+    '<div class="skill-resume-item"><span class="skill-dot"></span>'+s.name+'</div>'
+  ).join('');
+}
+
+function renderAdminLists(){
+  document.getElementById('adminProjectList').innerHTML=DATA.projects.map(p=>
+    '<div class="admin-item"><div class="admin-item-text"><div class="admin-item-name">'+p.title+'</div>'+
+    '<div class="admin-item-sub">'+p.stack.join(', ')+'</div></div>'+
+    '<button class="btn-del" onclick="removeProject('+p.id+')" title="Delete">&#10005;</button></div>'
+  ).join('');
+  document.getElementById('adminSkillList').innerHTML=DATA.skills.map(s=>
+    '<div class="admin-item"><div class="admin-item-text"><div class="admin-item-name">'+s.name+'</div>'+
+    '<div class="admin-item-sub">'+s.category+'</div></div>'+
+    '<button class="btn-del" onclick="removeSkill('+s.id+')" title="Delete">&#10005;</button></div>'
+  ).join('');
+  document.getElementById('adminExpList').innerHTML=DATA.experience.map(e=>
+    '<div class="admin-item"><div class="admin-item-text"><div class="admin-item-name">'+e.company+'</div>'+
+    '<div class="admin-item-sub">'+e.role+' &middot; '+e.date+'</div></div>'+
+    '<button class="btn-del" onclick="removeExp('+e.id+')" title="Delete">&#10005;</button></div>'
+  ).join('');
+  document.getElementById('ac-email').value=DATA.contact.email;
+  document.getElementById('ac-phone').value=DATA.contact.phone;
+  document.getElementById('ac-li').value=DATA.contact.linkedin;
+}
+
+function updateStats(){
+  document.getElementById('stat-projects').textContent=DATA.projects.length;
+  document.getElementById('stat-skills').textContent=DATA.skills.length;
+  document.getElementById('stat-exp').textContent=DATA.experience.length;
+}
+
+function updateContactDisplays(){
+  const e=DATA.contact.email, p=DATA.contact.phone, li=DATA.contact.linkedin;
+  document.getElementById('home-email').textContent=e;
+  document.getElementById('home-email').href='mailto:'+e;
+  document.getElementById('home-phone').textContent=p;
+  document.getElementById('contact-email-link').textContent=e;
+  document.getElementById('contact-email-link').href='mailto:'+e;
+  document.getElementById('contact-phone-disp').textContent=p;
+  document.getElementById('contact-li').textContent=li;
+  document.getElementById('sidebarEmail').textContent=e;
+  document.getElementById('sidebarEmail').href='mailto:'+e;
+}
+
+function showPage(id,btn){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  document.getElementById('page-'+id).classList.add('active');
+  if(btn) btn.classList.add('active');
+}
+
+function goContact(subject){
+  const btn=document.querySelector('[onclick="showPage(\'contact\',this)"]');
+  showPage('contact',btn);
+  setTimeout(()=>{
+    const sel=document.getElementById('cf-subject');
+    let found=false;
+    for(let o of sel.options){ if(o.text===subject){sel.value=o.value||o.text;found=true;break;} }
+    if(!found){ const opt=document.createElement('option');opt.value=subject;opt.text=subject;sel.add(opt);sel.value=subject; }
+  },60);
+}
+
+function filterProjects(skill,el){
+  const isSel=el.classList.contains('selected');
+  document.querySelectorAll('#skillsPanel .skill-pill').forEach(p=>p.classList.remove('selected'));
+  if(isSel){renderProjectsList(null);return;}
+  el.classList.add('selected');
+  renderProjectsList(skill);
+}
+
+function renderProjectsList(skill){
+  const list=document.getElementById('projectsList');
+  const label=document.getElementById('panelLabel');
+  const badge=document.getElementById('projCount');
+  if(!skill){
+    label.textContent='Select a skill to view projects';
+    badge.style.display='none';
+    list.innerHTML='<div class="no-results">Click any skill tag to see related projects</div>';
+    return;
+  }
+  const matched=DATA.projects.filter(p=>p.keys.some(k=>k.toLowerCase()===skill.toLowerCase()));
+  label.textContent='Projects using "'+skill+'"';
+  badge.style.display='inline';
+  badge.textContent=matched.length;
+  if(!matched.length){list.innerHTML='<div class="no-results">No projects found for "'+skill+'"</div>';return;}
+  list.innerHTML=matched.map(p=>
+    '<div class="project-result"><div class="pr-title">'+p.title+'</div>'+
+    '<div class="pr-desc">'+p.desc+'</div>'+
+    '<div class="pr-tags">'+p.stack.map(t=>'<span class="pr-tag'+(t.toLowerCase()===skill.toLowerCase()?' hl':'')+'">'+ t+'</span>').join('')+'</div></div>'
+  ).join('');
+}
+
+function sendMessage(){
+  if(!document.getElementById('cf-fname').value.trim()||!document.getElementById('cf-email').value.trim()||!document.getElementById('cf-message').value.trim()){alert('Please fill Name, Email, and Message.');return;}
+  document.getElementById('formSuccess').style.display='block';
+  clearForm();
+  setTimeout(()=>document.getElementById('formSuccess').style.display='none',5000);
+}
+function clearForm(){['cf-fname','cf-lname','cf-email','cf-subject','cf-message'].forEach(id=>{const el=document.getElementById(id);if(el)el.value='';}); }
+
+function toggleDark(){
+  const html=document.documentElement;
+  const dark=html.getAttribute('data-theme')==='dark';
+  html.setAttribute('data-theme',dark?'light':'dark');
+  document.getElementById('darkBtn').innerHTML=dark
+    ?'<svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.293 13.293A8 8 0 016.707 2.707a8.001 8.001 0 1010.586 10.586z"/></svg>Dark'
+    :'<svg width="11" height="11" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="4"/><path d="M10 2v2M10 16v2M2 10h2M16 10h2M4.93 4.93l1.41 1.41M13.66 13.66l1.41 1.41M4.93 15.07l1.41-1.41M13.66 6.34l1.41-1.41"/></svg>Light';
+}
+
+function openAdminModal(){document.getElementById('adminModal').classList.add('open');setTimeout(()=>document.getElementById('admin-user').focus(),50);}
+function closeModal(){document.getElementById('adminModal').classList.remove('open');document.getElementById('login-error').style.display='none';}
+function doLogin(){
+  if(document.getElementById('admin-user').value.trim()===AU&&document.getElementById('admin-pass').value===AP){
+    isAdmin=true; closeModal();
+    document.getElementById('adminBar').classList.add('visible');
+    document.getElementById('adminNavBtn').style.display='flex';
+    renderAdminLists();
+  } else { document.getElementById('login-error').style.display='block'; }
+}
+function doLogout(){
+  isAdmin=false;
+  document.getElementById('adminBar').classList.remove('visible');
+  document.getElementById('adminNavBtn').style.display='none';
+  showPage('home',document.querySelector('.nav-item'));
+}
+
+function toggleAdminForm(id){document.getElementById(id).classList.toggle('open');}
+
+function addProject(){
+  const title=document.getElementById('np-title').value.trim();
+  const desc=document.getElementById('np-desc').value.trim();
+  const stack=document.getElementById('np-stack').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const keys=document.getElementById('np-keys').value.split(',').map(s=>s.trim()).filter(Boolean);
+  const isKey=document.getElementById('np-key').checked;
+  if(!title){alert('Title required');return;}
+  DATA.projects.push({id:nextId++,title,desc,stack,keys:keys.length?keys:stack,key:isKey});
+  ['np-title','np-desc','np-stack','np-keys'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('np-key').checked=false;
+  toggleAdminForm('addProjectForm');
+  renderAll();
+}
+
+function removeProject(id){if(!confirm('Delete this project?'))return;DATA.projects=DATA.projects.filter(p=>p.id!==id);renderAll();}
+
+function addSkill(){
+  const cat=document.getElementById('ns-cat').value;
+  const name=document.getElementById('ns-name').value.trim();
+  if(!name){alert('Skill name required');return;}
+  DATA.skills.push({id:nextId++,category:cat,name});
+  document.getElementById('ns-name').value='';
+  toggleAdminForm('addSkillForm');
+  renderAll();
+}
+
+function removeSkill(id){if(!confirm('Delete this skill?'))return;DATA.skills=DATA.skills.filter(s=>s.id!==id);renderAll();}
+
+function addExp(){
+  const company=document.getElementById('ne-company').value.trim();
+  const role=document.getElementById('ne-role').value.trim();
+  const date=document.getElementById('ne-date').value.trim();
+  const desc=document.getElementById('ne-desc').value.trim();
+  if(!company||!role){alert('Company and role required');return;}
+  DATA.experience.push({id:nextId++,company,role,date:date||'Internship',points:[desc||role+' at '+company]});
+  ['ne-company','ne-role','ne-date','ne-desc'].forEach(id=>document.getElementById(id).value='');
+  toggleAdminForm('addExpForm');
+  renderAll();
+}
+
+function removeExp(id){if(!confirm('Delete this entry?'))return;DATA.experience=DATA.experience.filter(e=>e.id!==id);renderAll();}
+
+function saveContact(){
+  DATA.contact.email=document.getElementById('ac-email').value.trim();
+  DATA.contact.phone=document.getElementById('ac-phone').value.trim();
+  DATA.contact.linkedin=document.getElementById('ac-li').value.trim();
+  updateContactDisplays();
+  const btn=document.querySelector('.btn-save-contact');
+  btn.textContent='&#10003; Saved!';
+  setTimeout(()=>btn.textContent='Save Contact Details',2000);
+}
+
+renderAll();
+</script>
+</body>
+</html>
