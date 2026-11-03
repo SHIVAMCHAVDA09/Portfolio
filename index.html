@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Shivam Chavda — Portfolio</title>
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@300;400;500;600&family=Anton&display=swap" rel="stylesheet">
 <style>
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -255,6 +255,33 @@ html, body { height: 100%; overflow: hidden; font-family: 'Source Sans 3', sans-
 .admin-contact-row input:focus { border-color: var(--accent); }
 .btn-save-contact { margin: 0 13px 11px; padding: 7px 17px; background: var(--accent); color: #fff; border: none; border-radius: 5px; font-size: 0.81rem; font-weight: 600; cursor: pointer; font-family: 'Source Sans 3', sans-serif; }
 
+
+/* DESIGN PORTFOLIO */
+.design-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 16px; }
+.design-card { background: var(--card-bg); border: 1px solid var(--border); border-radius: 7px; overflow: hidden; display: flex; flex-direction: column; transition: box-shadow 0.15s, border-color 0.15s; }
+.design-card:hover { box-shadow: var(--shadow); border-color: var(--border2); }
+.design-preview { position: relative; height: 210px; overflow: hidden; background: var(--bg2); border-bottom: 1px solid var(--border); display: block; text-decoration: none; }
+.design-preview-fallback { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: 'Playfair Display', serif; font-size: 1.3rem; font-weight: 700; color: var(--text3); }
+.design-preview iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 800px; border: 0; transform-origin: 0 0; pointer-events: none; background: #fff; }
+.design-preview-cover { position: absolute; inset: 0; }
+.design-specimen { position: absolute; inset: 0; padding: 18px 20px; display: flex; flex-direction: column; justify-content: space-between; }
+.spec-name { font-family: 'Anton', sans-serif; font-size: 2.1rem; letter-spacing: 0.01em; line-height: 1; }
+.spec-name em { font-style: normal; padding: 0 8px; margin-left: 2px; transform: skewX(-6deg); display: inline-block; }
+.spec-fonts { font-size: 0.72rem; opacity: 0.7; }
+.spec-swatches { display: flex; gap: 6px; }
+.spec-swatch { flex: 1; height: 28px; border-radius: 4px; border: 1px solid rgba(128,128,128,0.35); display: flex; align-items: flex-end; padding: 0 5px 3px; font-size: 0.58rem; font-weight: 600; }
+.design-body { padding: 16px 18px 18px; display: flex; flex-direction: column; flex: 1; }
+.design-type { font-size: 0.68rem; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--accent2); margin-bottom: 4px; }
+.design-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+.design-desc { font-size: 0.8rem; color: var(--text2); line-height: 1.65; margin-bottom: 10px; }
+.design-points { list-style: none; display: flex; flex-direction: column; gap: 4px; margin-bottom: 12px; }
+.design-points li { font-size: 0.78rem; color: var(--text2); line-height: 1.5; display: flex; gap: 8px; }
+.design-points li::before { content: '\2013'; color: var(--text3); flex-shrink: 0; }
+.design-foot { margin-top: auto; display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.design-link { font-size: 0.79rem; font-weight: 600; color: var(--accent); text-decoration: none; }
+.design-link:hover { text-decoration: underline; }
+.design-link.off { color: var(--text3); font-weight: 500; }
+
 ::-webkit-scrollbar { width: 4px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 10px; }
@@ -297,6 +324,9 @@ html, body { height: 100%; overflow: hidden; font-family: 'Source Sans 3', sans-
       </button>
       <button class="nav-item" onclick="showPage('projects',this)">
         <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 4h5l2 2h7v10H3z"/></svg>Projects
+      </button>
+      <button class="nav-item" onclick="showPage('design',this)">
+        <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="14" height="11" rx="1.5"/><path d="M7 17h6M10 14v3"/></svg>UI/UX Design
       </button>
       <button class="nav-item" onclick="showPage('services',this)">
         <svg class="nav-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10" cy="10" r="3"/><path d="M10 3v2M10 15v2M3 10h2M15 10h2M5.05 5.05l1.41 1.41M13.54 13.54l1.41 1.41M5.05 14.95l1.41-1.41M13.54 6.46l1.41-1.41"/></svg>Services
@@ -433,6 +463,12 @@ html, body { height: 100%; overflow: hidden; font-family: 'Source Sans 3', sans-
       <div class="page" id="page-projects">
         <div class="page-header"><h1>Projects</h1><p>All projects built across data analytics, ML, and web development</p></div>
         <div class="projects-full-grid" id="projectsGrid"></div>
+      </div>
+
+      <!-- DESIGN -->
+      <div class="page" id="page-design">
+        <div class="page-header"><h1>UI/UX Design</h1><p>Websites I have designed and built, from layout and visual style to the working front end</p></div>
+        <div class="design-grid" id="designGrid"></div>
       </div>
 
       <!-- SERVICES -->
@@ -589,6 +625,20 @@ const DATA = {
       'Designing interactive dashboards sparked a deliberate transition toward Data Analytics.'
     ]}
   ],
+  designs: [
+    {id:1,title:'DineCraft',type:'Restaurant website',url:'https://dinecraft-five.vercel.app/',
+     desc:'A full restaurant website where guests can browse the menu, order online, book a table, and read or leave reviews.',
+     points:['Seven connected pages, from home to contact','Reserve a Table button kept in the main navigation','Admin login for managing menu and content'],
+     tools:['Next.js','Responsive UI']},
+    {id:2,title:'Salon Website',type:'Salon website',url:'https://salon-chi-puce.vercel.app/',
+     desc:'A live salon website designed and built as a front end for showing services and getting clients in touch.',
+     points:[],tools:['UI/UX Design']},
+    {id:3,title:'Silvos.co',type:'Creative studio website',url:'',
+     desc:'Marketing site for an AI creative studio in Mumbai that makes Instagram posts, reels and video ads from product photos.',
+     points:['Dark and light themes with a toggle','Filterable work gallery and a four-step process section','Brief form plus an admin dashboard for projects and messages'],
+     tools:['HTML/CSS/JS','Supabase'],
+     specimen:{bg:'#0B0B0C',fg:'#F6F3EE',accent:'#D91E2B',fonts:'Anton, Space Grotesk, JetBrains Mono',swatches:[['#0B0B0C','#F6F3EE'],['#F6F3EE','#0B0B0C'],['#D91E2B','#fff'],['#FF5B3D','#0B0B0C']]}}
+  ],
   services: [
     {id:1,num:'01',title:'Data Analysis & Reporting',desc:'Clean, transform, and analyze datasets using Python (Pandas, NumPy) and SQL to deliver structured, actionable insights.',tag:'Python · SQL',subject:'Data Analysis & Reporting'},
     {id:2,num:'02',title:'BI Dashboard Development',desc:'Build interactive Power BI and Tableau dashboards that make complex metrics understandable to non-technical stakeholders.',tag:'Power BI · Tableau',subject:'BI Dashboard Development'},
@@ -602,7 +652,7 @@ let nextId=200, isAdmin=false;
 const AU='shivam', AP='sc@admin123';
 
 function renderAll(){
-  renderSkillsPanel(); renderProjectsPage(); renderServicesPage();
+  renderSkillsPanel(); renderProjectsPage(); renderDesignPage(); renderServicesPage();
   renderExperience(); renderResume(); updateStats(); updateContactDisplays();
   if(isAdmin) renderAdminLists();
 }
@@ -627,6 +677,39 @@ function renderProjectsPage(){
     '<div class="proj-stack">'+p.stack.map(t=>'<span class="stack-pill">'+t+'</span>').join('')+'</div></div>'
   ).join('');
 }
+
+function renderDesignPage(){
+  document.getElementById('designGrid').innerHTML=DATA.designs.map(d=>{
+    let preview;
+    if(d.specimen){
+      const sp=d.specimen;
+      preview='<div class="design-preview" style="background:'+sp.bg+'"><div class="design-specimen" style="color:'+sp.fg+'">'+
+        '<div><div class="spec-name">SILVOS<em style="background:'+sp.accent+';color:'+sp.bg+'">.CO</em></div><div class="spec-fonts" style="margin-top:8px">'+sp.fonts+'</div></div>'+
+        '<div class="spec-swatches">'+sp.swatches.map(c=>'<div class="spec-swatch" style="background:'+c[0]+';color:'+c[1]+'">'+c[0]+'</div>').join('')+'</div></div></div>';
+    } else {
+      preview='<a class="design-preview" href="'+d.url+'" target="_blank" rel="noopener" aria-label="Open '+d.title+'">'+
+        '<div class="design-preview-fallback">'+d.title+'</div>'+
+        '<iframe src="'+d.url+'" loading="lazy" tabindex="-1" title="'+d.title+' preview"></iframe><div class="design-preview-cover"></div></a>';
+    }
+    return '<div class="design-card">'+preview+'<div class="design-body">'+
+      '<div class="design-type">'+d.type+'</div>'+
+      '<div class="design-title">'+d.title+'</div>'+
+      '<div class="design-desc">'+d.desc+'</div>'+
+      (d.points.length?'<ul class="design-points">'+d.points.map(pt=>'<li>'+pt+'</li>').join('')+'</ul>':'')+
+      '<div class="design-foot"><div class="proj-stack">'+d.tools.map(t=>'<span class="stack-pill">'+t+'</span>').join('')+'</div>'+
+      (d.url?'<a class="design-link" href="'+d.url+'" target="_blank" rel="noopener">Visit live site &#8594;</a>':'<span class="design-link off">Live link coming soon</span>')+
+      '</div></div></div>';
+  }).join('');
+  fitPreviews();
+}
+
+function fitPreviews(){
+  document.querySelectorAll('.design-preview iframe').forEach(f=>{
+    const w=f.parentElement.clientWidth;
+    if(w) f.style.transform='scale('+(w/1280)+')';
+  });
+}
+window.addEventListener('resize',fitPreviews);
 
 function renderServicesPage(){
   document.getElementById('servicesGrid').innerHTML=DATA.services.map(s=>
@@ -708,6 +791,7 @@ function showPage(id,btn){
   document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
   document.getElementById('page-'+id).classList.add('active');
   if(btn) btn.classList.add('active');
+  if(id==='design') fitPreviews();
 }
 
 function goContact(subject){
